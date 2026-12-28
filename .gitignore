@@ -1,0 +1,14 @@
+/bin/
+/state/
+*.exe
+*.key
+*.pem
+*.pfx
+*.der
+*.cer
+*.age
+*.log
+.DS_Store
+.env*
+/profile.json
+/config.toml

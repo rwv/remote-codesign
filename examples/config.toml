@@ -1,0 +1,18 @@
+service_id = "example"
+listen = "127.0.0.1:8765"
+state_dir = "/var/lib/remote-codesign"
+admin_socket = "/run/remote-codesign/admin.sock"
+signer_spki_sha256 = "<lowercase SHA-256 of SubjectPublicKeyInfo>"
+intermediates = "/etc/remote-codesign/intermediates.pem"
+formats = ["pe", "msi", "cab"]
+
+[[github]]
+repository = "example/app"
+repository_id = "123"
+repository_owner_id = "456"
+environment = "signing"
+workflow = "release.yml"
+allow_tags = ["v*.*.*"]
+
+# Add a separate [[github]] rule with allow_dispatch = ["main"]
+# and an appropriate workflow and environment for manual tests.

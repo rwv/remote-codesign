@@ -1,0 +1,72 @@
+name: Remote Authenticode signing
+description: Sign Windows binaries over age using a GitHub OIDC assertion
+inputs:
+  profile:
+    description: Public signer configuration (JSON)
+    required: true
+  mode:
+    description: "sign runs the client now, setup exports the CLI and electron-builder hook"
+    default: sign
+  files:
+    description: One path or glob per line. Each pattern must match in sign mode.
+  route:
+    description: auto or an exact profile route name
+    default: auto
+  append:
+    description: Append a signature to a PE with a pinned timestamped primary
+    default: 'false'
+outputs:
+  binary:
+    description: Absolute CLI path
+    value: ${{ steps.client.outputs.binary }}
+  hook:
+    description: Absolute electron-builder hook path
+    value: ${{ steps.client.outputs.hook }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+      with:
+        go-version: '1.26.x'
+        cache: false
+    - id: client
+      shell: pwsh
+      env:
+        SOURCE: ${{ github.action_path }}
+        CODESIGN_PROFILE: ${{ inputs.profile }}
+        CODESIGN_FILES: ${{ inputs.files }}
+        CODESIGN_ROUTE: ${{ inputs.route }}
+        SIGN_MODE: ${{ inputs.mode }}
+        APPEND_SIGNATURE: ${{ inputs.append }}
+        GOENV: 'off'
+        GOWORK: 'off'
+        GOFLAGS: ''
+        GOTOOLCHAIN: local
+        CGO_ENABLED: '0'
+      run: |
+        $ErrorActionPreference = 'Stop'
+        if ($env:SIGN_MODE -cnotin @('setup','sign')) { throw 'Invalid mode' }
+        if ($env:APPEND_SIGNATURE -cnotin @('true','false')) { throw 'Invalid append setting' }
+        if ($env:CODESIGN_ROUTE -cnotmatch '\A[A-Za-z0-9_.-]+\z') { throw 'Invalid route' }
+        if ($env:SIGN_MODE -eq 'setup' -and ($env:CODESIGN_FILES -or $env:APPEND_SIGNATURE -eq 'true')) { throw 'setup does not take files or append' }
+        if ($env:SIGN_MODE -eq 'sign' -and !$env:CODESIGN_FILES.Trim()) { throw 'Specify files or select setup mode' }
+        $null = $env:CODESIGN_PROFILE | ConvertFrom-Json -ErrorAction Stop
+        $dir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+        $null = New-Item -ItemType Directory -Path $dir
+        $exe = Join-Path $dir $(if ($IsWindows) { 'codesign.exe' } else { 'codesign' })
+        $hook = Join-Path $env:SOURCE 'electron-builder.cjs'
+        go -C $env:SOURCE build -trimpath -mod=readonly -buildvcs=false -o $exe ./cmd/codesign
+        if ($LASTEXITCODE) { throw 'CLI build failed' }
+        "binary=$exe" >> $env:GITHUB_OUTPUT
+        "hook=$hook" >> $env:GITHUB_OUTPUT
+        if ($env:SIGN_MODE -eq 'setup') {
+          $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($env:CODESIGN_PROFILE))
+          "CODESIGN_PROFILE_B64=$encoded" >> $env:GITHUB_ENV
+          "CODESIGN_ROUTE=$env:CODESIGN_ROUTE" >> $env:GITHUB_ENV
+          "REMOTE_CODESIGN_EXE=$exe" >> $env:GITHUB_ENV
+          "REMOTE_CODESIGN_HOOK=$hook" >> $env:GITHUB_ENV
+        } else {
+          $env:CODESIGN_PROFILE_B64 = ''
+          if ($env:APPEND_SIGNATURE -eq 'true') { & $exe --append } else { & $exe }
+          if ($LASTEXITCODE) { throw 'Signing failed' }
+        }
