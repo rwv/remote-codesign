@@ -73,7 +73,16 @@ func TestWorkflowAuthorization(t *testing.T) {
 	if verify("another-manifest") == nil {
 		t.Fatal("wrong audience")
 	}
-	c.ExpiresAt = jwt.NewNumericDate(now.Add(-time.Minute))
+	c.IssuedAt = jwt.NewNumericDate(now.Add(3 * time.Second))
+	if err := verify("bound"); err != nil {
+		t.Fatalf("normal issuer clock skew rejected: %v", err)
+	}
+	c.IssuedAt = jwt.NewNumericDate(now.Add(30 * time.Second))
+	if verify("bound") == nil {
+		t.Fatal("accepted an assertion from too far in the future")
+	}
+	c.IssuedAt = jwt.NewNumericDate(now.Add(-time.Minute))
+	c.ExpiresAt = jwt.NewNumericDate(now.Add(-time.Second))
 	if verify("bound") == nil {
 		t.Fatal("expired credential")
 	}

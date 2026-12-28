@@ -205,11 +205,15 @@ func (c *Cache) Verify(ctx context.Context, token, audience string, rules []Rule
 			return nil, errors.New("invalid kid")
 		}
 		return c.key(ctx, kid)
-	}, jwt.WithValidMethods([]string{"RS256"}), jwt.WithExpirationRequired(), jwt.WithIssuer(Issuer), jwt.WithAudience(audience), jwt.WithIssuedAt())
+	}, jwt.WithValidMethods([]string{"RS256"}), jwt.WithExpirationRequired(), jwt.WithIssuer(Issuer), jwt.WithAudience(audience), jwt.WithIssuedAt(), jwt.WithLeeway(15*time.Second))
 	if err != nil {
 		return nil, err
 	}
-	if !parsed.Valid || a.ID == "" || a.IssuedAt == nil || len(a.Audience) != 1 || a.RunID == "" || time.Since(a.IssuedAt.Time) > 10*time.Minute {
+	// Hosted runners and the issuer can be a few seconds apart. The parser's
+	// leeway applies to all time claims, so enforce expiry independently.
+	now := time.Now()
+	if !parsed.Valid || a.ID == "" || a.IssuedAt == nil || a.ExpiresAt == nil || len(a.Audience) != 1 || a.RunID == "" ||
+		!now.Before(a.ExpiresAt.Time) || !a.ExpiresAt.After(a.IssuedAt.Time) || now.Sub(a.IssuedAt.Time) > 10*time.Minute {
 		return nil, errors.New("incomplete or stale assertion")
 	}
 	for _, rule := range rules {

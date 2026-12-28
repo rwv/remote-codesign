@@ -128,7 +128,7 @@ codesign --profile profile.json --ssh signing-host ./program.exe
 
 ## Security boundaries
 
-- Each file uses a fresh request ID and reply recipient. GitHub OIDC binds the exact manifest bytes to the audience. The server checks issuer, lifetime, RSA signing key, repository and owner IDs, workflow ref, hosted runner, environment, event and tag or branch. Direct workflows only. Cached GitHub public keys expire within one hour. No bearer tokens are saved.
+- Each file uses a fresh request ID and reply recipient. GitHub OIDC binds the exact manifest bytes to the audience. The server checks issuer, lifetime, RSA signing key, repository and owner IDs, workflow ref, hosted runner, environment, event and tag or branch. Direct workflows only. Token start times allow up to 15 seconds of clock skew. Expiration is strict. Cached GitHub public keys expire within one hour. No bearer tokens are saved.
 - Hybrid age protects the request and response. Intermediaries can still observe metadata. The service cannot inspect file contents. Anyone able to execute code in an authorized job can request signatures within its policy.
 - Use a single daemon and durable local storage. Encrypted results are retained for transport retries. A pending request with no result requires operator review. A signing failure suspends new operations until operator intervention. Check device status before restarting.
 - The signing host, its administrators and the local socket are trusted. The `lab` build generates disposable software keys, only listens on loopback and cannot use hardware. The default build without tags cannot sign.
