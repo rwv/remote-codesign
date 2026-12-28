@@ -22,8 +22,8 @@ async function sign({path: file, hash, isNest}) {
     const h = createHash('sha256')
     for await (const chunk of createReadStream(target)) h.update(chunk)
     if (pins.includes(h.digest('hex'))) {
-      if (process.platform !== 'win32') throw new Error('Vendor verification requires Windows')
-      execFileSync(bin, ['--verify', '--', target], {stdio:'inherit', windowsHide:true})
+      const verify = process.platform === 'win32' ? '--verify' : '--check-pe'
+      execFileSync(bin, [verify, '--', target], {stdio:'inherit', windowsHide:true})
       console.log('Preserving pinned vendor file', basename(target))
       return
     }

@@ -277,6 +277,32 @@ func prepare(f *os.File, out, format string) ([]byte, func([]byte) error, error)
 	return nil, nil, errors.New("unsupported file")
 }
 
+// CheckPE checks the primary signature of a hash-pinned vendor image. It
+// makes no trust decision about the certificate chain or nested signatures.
+func CheckPE(name string) error {
+	if Format(name) != "pe" {
+		return errors.New("expected an EXE or DLL")
+	}
+	f, err := os.Open(name)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	images, err := ac.VerifyPE(f, false)
+	if err != nil {
+		return err
+	}
+	if len(images) == 0 {
+		return errors.New("missing PE signature")
+	}
+	for _, image := range images {
+		if image.CounterSignature == nil {
+			return errors.New("missing timestamp on vendor file")
+		}
+	}
+	return nil
+}
+
 func checkOutput(filename, format, pin string, added, original []byte) error {
 	f, err := os.Open(filename)
 	if err != nil {

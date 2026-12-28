@@ -1,0 +1,11 @@
+{
+  "version": "v1.0.0",
+  "sha256": {
+    "remote-codesign-darwin-amd64": "03eb1e716730fa9c31960715689e210096a9344a29ca8d2209b764eea6e2c786",
+    "remote-codesign-darwin-arm64": "72e37b6f3623b4cc8936ad64b67a9ceeb43ee79561ffca26f28bb0bbd1bde51e",
+    "remote-codesign-linux-amd64": "805950981c60e7b49ef007de852501b468d6e74a9fe22dfc9ac58cf6a1a21627",
+    "remote-codesign-linux-arm64": "15eb7b3a1224a66d2121760c8e5697ca1a7b5e3523fd8c0ac37f4517170063c8",
+    "remote-codesign-windows-amd64.exe": "397d9c7d2db3bbb587bfc5fea452ce0a51a81218cdea719f39efa83a3aced07f",
+    "remote-codesign-windows-arm64.exe": "74e33ef8a8d7214ceb94c19a995c044aa130242f661de2cb758f18dcf9bfd763"
+  }
+}

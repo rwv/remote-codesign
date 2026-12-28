@@ -1,0 +1,14 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Test Artifact" Language="1033" Version="1.0.0" Manufacturer="Fixture" UpgradeCode="AD240215-DC89-413B-9540-6AD480B5D98C">
+    <Package InstallerVersion="500" Compressed="yes"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="Fixture">
+          <Component Id="Data" Guid="*"><File Id="Readme" Source="README.md" KeyPath="yes"/></Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Level="1"><ComponentRef Id="Data"/></Feature>
+  </Product>
+</Wix>

@@ -72,7 +72,18 @@ func main() {
 	flag.StringVar(&c.Route, "route", os.Getenv("CODESIGN_ROUTE"), "auto or an exact configured route")
 	appendMode := flag.Bool("append", false, "append to a pinned, timestamped PE signature")
 	verify := flag.Bool("verify", false, "check all Windows signatures and timestamps without signing")
+	check := flag.Bool("check-pe", false, "check primary PE signature integrity and timestamp only, without Windows trust validation")
 	flag.Parse()
+	if *check {
+		if *appendMode || *verify || flag.NArg() != 1 {
+			log.Fatal("--check-pe requires one file and no other mode")
+		}
+		if err := client.CheckPE(flag.Arg(0)); err != nil {
+			log.Fatal(err)
+		}
+		log.Print("Verified PE signature integrity only. Use SignTool on Windows to check trust.")
+		return
+	}
 	if *verify {
 		if *appendMode || flag.NArg() == 0 {
 			log.Fatal("--verify requires explicit file arguments without --append")

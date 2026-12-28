@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 )
 
 func platformVerify(ctx context.Context, file string) error {
@@ -16,7 +17,14 @@ func platformVerify(ctx context.Context, file string) error {
 func VerifyWindows(ctx context.Context, file string) error {
 	tool, err := exec.LookPath("signtool.exe")
 	if err != nil {
-		found, _ := filepath.Glob(filepath.Join(os.Getenv("ProgramFiles(x86)"), "Windows Kits", "10", "bin", "*", "x64", "signtool.exe"))
+		sdk := filepath.Join(os.Getenv("ProgramFiles(x86)"), "Windows Kits", "10", "bin", "*")
+		var found []string
+		if runtime.GOARCH == "arm64" {
+			found, _ = filepath.Glob(filepath.Join(sdk, "arm64", "signtool.exe"))
+		}
+		if len(found) == 0 {
+			found, _ = filepath.Glob(filepath.Join(sdk, "x64", "signtool.exe"))
+		}
 		if len(found) == 0 {
 			return errors.New("Windows SDK signtool.exe is required")
 		}
