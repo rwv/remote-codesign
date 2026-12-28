@@ -23,9 +23,7 @@ async function sign({path: file, hash, isNest}) {
     for await (const chunk of createReadStream(target)) h.update(chunk)
     if (pins.includes(h.digest('hex'))) {
       if (process.platform !== 'win32') throw new Error('Vendor verification requires Windows')
-      execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-        '$s = Get-AuthenticodeSignature -LiteralPath $env:VENDOR_PATH; if ($s.Status -ne "Valid" -or !$s.TimeStamperCertificate) {exit 1}'],
-        {stdio:'inherit', env:{...process.env,VENDOR_PATH:target}})
+      execFileSync(bin, ['--verify', '--', target], {stdio:'inherit', windowsHide:true})
       console.log('Preserving pinned vendor file', basename(target))
       return
     }

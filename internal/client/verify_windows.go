@@ -9,6 +9,11 @@ import (
 )
 
 func platformVerify(ctx context.Context, file string) error {
+	return VerifyWindows(ctx, file)
+}
+
+// VerifyWindows checks every embedded signature and fails on a missing timestamp.
+func VerifyWindows(ctx context.Context, file string) error {
 	tool, err := exec.LookPath("signtool.exe")
 	if err != nil {
 		found, _ := filepath.Glob(filepath.Join(os.Getenv("ProgramFiles(x86)"), "Windows Kits", "10", "bin", "*", "x64", "signtool.exe"))

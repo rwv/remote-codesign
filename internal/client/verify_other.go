@@ -2,7 +2,14 @@
 
 package client
 
-import "context"
+import (
+	"context"
+	"errors"
+)
+
+func VerifyWindows(context.Context, string) error {
+	return errors.New("Windows SDK verification requires Windows")
+}
 
 // Cross-platform checks validate embedded signatures, digest and pin.
 // Windows release jobs must additionally run SignTool.

@@ -57,7 +57,7 @@ win: {
 }
 ```
 
-The hook calls the same CLI for each file supplied by electron-builder. To reserve the final installer for a separate signing job, set `CODESIGN_DEFER_INSTALLER` to its exact path. To preserve reviewed vendor files on Windows, set `CODESIGN_PRESERVE_SHA256` to whitespace-separated whole-file SHA-256 hashes. The hook also checks Windows trust and a timestamp before allowing a pinned file through. Verify the installed file inventory separately. The hook cannot cover files the packager never passes to it.
+The hook calls the same CLI for each file supplied by electron-builder. To reserve the final installer for a separate signing job, set `CODESIGN_DEFER_INSTALLER` to its exact path. To preserve reviewed vendor files on Windows, set `CODESIGN_PRESERVE_SHA256` to whitespace-separated whole-file SHA-256 hashes. The hook runs `codesign --verify` (Windows SDK SignTool) before allowing a pinned file through. This checks Windows trust and timestamps without requesting another signature. Verify the installed file inventory separately. The hook cannot cover files the packager never passes to it.
 
 ## Server and CLI
 

@@ -71,7 +71,26 @@ func main() {
 	flag.StringVar(&c.SSH, "ssh", "", "use an existing SSH host alias")
 	flag.StringVar(&c.Route, "route", os.Getenv("CODESIGN_ROUTE"), "auto or an exact configured route")
 	appendMode := flag.Bool("append", false, "append to a pinned, timestamped PE signature")
+	verify := flag.Bool("verify", false, "check all Windows signatures and timestamps without signing")
 	flag.Parse()
+	if *verify {
+		if *appendMode || flag.NArg() == 0 {
+			log.Fatal("--verify requires explicit file arguments without --append")
+		}
+		files, err := paths(flag.Args())
+		if err != nil {
+			log.Fatal(err)
+		}
+		for _, file := range files {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			err = client.VerifyWindows(ctx, file)
+			cancel()
+			if err != nil {
+				log.Fatal(err)
+			}
+		}
+		return
+	}
 	var raw []byte
 	var err error
 	switch {
