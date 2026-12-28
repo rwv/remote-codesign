@@ -408,7 +408,9 @@ func (c Client) File(ctx context.Context, name string, appendMode bool) error {
 	if err = write(encoded); err != nil {
 		return err
 	}
-	if err = f.Close(); err != nil {
+	// Relic closes the input during PE/CAB rewrites. The MSI copy leaves
+	// it open. In either case, release it before replacing the Windows file.
+	if err = f.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
 		return err
 	}
 	if err = checkOutput(output, format, c.Profile.Signer, stamped, original); err != nil {
