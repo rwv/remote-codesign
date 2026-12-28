@@ -18,11 +18,16 @@ function inputs(env) {
   const files = env.INPUT_FILES || ''
   const profile = env.INPUT_PROFILE || env.CODESIGN_PROFILE || ''
   const route = env.INPUT_ROUTE || 'auto'
-  if (!['sign', 'setup'].includes(mode)) throw new Error('Invalid mode')
+  if (!['sign', 'setup', 'verify'].includes(mode)) throw new Error('Invalid mode')
   if (!['true', 'false'].includes(append)) throw new Error('Invalid append setting')
   if (!/^[A-Za-z0-9_.-]+$/.test(route)) throw new Error('Invalid route')
   if (mode === 'setup' && (files.trim() || append === 'true')) throw new Error('setup takes no files or append')
-  if (mode === 'sign' && !files.trim()) throw new Error('Specify files or select setup mode')
+  if (mode !== 'setup' && !files.trim()) throw new Error('Specify files or select setup mode')
+  if (mode === 'verify') {
+    if (append === 'true') throw new Error('verify does not take append')
+    return {mode, files}
+  }
+  if (mode === 'setup' && !profile) return {mode, profile, route}
   try {
     if (!JSON.parse(profile)?.service_id) throw new Error()
   } catch {
@@ -67,6 +72,11 @@ async function main() {
   const binary = await install(process.env.RUNNER_TEMP, platformName(process.platform, (process.env.RUNNER_ARCH || process.arch).toLowerCase()))
   const hook = path.join(__dirname, 'electron-builder.cjs')
   output(process.env.GITHUB_OUTPUT, {binary, hook})
+  if (mode === 'verify') {
+    if (process.platform !== 'win32') throw new Error('Windows trust verification requires a Windows runner')
+    execFileSync(binary, ['--verify', '--', ...files.split('\n')], {stdio: 'inherit'})
+    return
+  }
   if (mode === 'setup') {
     output(process.env.GITHUB_ENV, {
       REMOTE_CODESIGN_EXE: binary, REMOTE_CODESIGN_HOOK: hook,

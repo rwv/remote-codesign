@@ -21,6 +21,9 @@ func TestRecursiveFiles(t *testing.T) {
 	if err != nil || len(got) != 3 {
 		t.Fatal(got, err)
 	}
+	if grouped, err := paths([]string{"dist/**/*.{exe,dll,msi,cab}"}); err != nil || len(grouped) != 3 {
+		t.Fatal(grouped, err)
+	}
 	if _, err = paths([]string{"dist/**/*.exe", "dist/**/*.cab"}); err == nil {
 		t.Fatal("missing target")
 	}

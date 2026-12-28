@@ -100,7 +100,6 @@ jobs:
         uses: ./
         with:
           mode: setup
-          profile: '{"service_id":"compatibility"}'
       - name: Start the native client
         shell: bash
         run: '"$REMOTE_CODESIGN_EXE" --help'

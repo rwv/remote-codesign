@@ -7,10 +7,10 @@ inputs:
   profile:
     description: Public signer configuration (JSON), defaults to the CODESIGN_PROFILE environment variable
   mode:
-    description: "sign processes files now, setup exports the CLI and electron-builder hook"
+    description: "sign files, setup the CLI and electron-builder hook, or verify Windows trust"
     default: sign
   files:
-    description: One path or glob per line. Each pattern must match in sign mode.
+    description: One path or glob per line. Each pattern must match in sign or verify mode.
   route:
     description: auto or an exact profile route name
     default: auto
